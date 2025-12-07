@@ -1,0 +1,42 @@
+---
+
+
+- getent:
+    database: passwd
+- set_fact:
+    users_present: "{{ getent_passwd.keys()|list }}"
+
+- block:
+  - name: Create service group
+    group:
+      gid: '{{ ansible_support_group_gid }}'
+      name: '{{ ansible_support_group_name }}'
+      state: present
+
+  - name: Create service user
+    user:
+      comment: "Support service account"
+      name: '{{ ansible_support_user_name }}'
+      uid: '{{ ansible_support_user_uid }}'
+      group: '{{ ansible_support_user_gid }}'
+      state: present
+
+  when:
+  - ansible_support_user_name not in users_present
+
+
+- name: Modify sudoers
+  lineinfile:
+    path: /etc/sudoers
+    state: present
+    regexp: '^#?\s*%{{ ansible_support_group_name }}\s*ALL=\(ALL\)\s*NOPASSWD'
+    line: '%{{ ansible_support_group_name }} ALL=(ALL) NOPASSWD: ALL'
+    validate: '/usr/sbin/visudo -cf %s'
+
+- name: Install keys
+  authorized_key:
+    user: '{{ ansible_support_user_name }}'
+    key: "{{ ansible_support_user_keys_combined | join('\n') }}"
+    exclusive: '{{ ansible_support_exclusive_keys }}'
+    state: present
+

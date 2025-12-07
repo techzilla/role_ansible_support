@@ -1,0 +1,15 @@
+ansible_support_group_gid: 1000000
+ansible_support_group_name: ansible
+
+ansible_support_user_name: '{{ ansible_support_group_name }}'
+ansible_support_user_gid: '{{ ansible_support_group_gid }}'
+ansible_support_user_uid: '{{ ansible_support_group_gid }}'
+
+ansible_support_exclusive_keys: true
+
+
+ansible_support_user_keys: []
+
+ansible_support_user_keys_defaults: []
+
+ansible_support_user_keys_combined: "{{ ansible_support_user_keys_defaults | union(ansible_support_user_keys) }}"
